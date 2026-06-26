@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Studio — AI Visual Workspace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+/* ============================================
+   GEMINI STUDIO — Design System
+   Deep space palette + violet-cyan gradient
+   ============================================ */
+
+:root {
+  --bg-base: #0A0A0F;
+  --bg-surface: #111118;
+  --bg-raised: #1A1A26;
+  --bg-hover: #22223A;
+  --border: rgba(255,255,255,0.07);
+  --border-active: rgba(124,58,237,0.5);
+
+  --violet: #7C3AED;
+  --violet-light: #9D6FFF;
+  --cyan: #06B6D4;
+  --cyan-light: #67E8F9;
+  --gradient: linear-gradient(135deg, var(--violet), var(--cyan));
+  --gradient-text: linear-gradient(135deg, #9D6FFF, #67E8F9);
+
+  --text-primary: #F1F0FF;
+  --text-secondary: #8B8BA7;
+  --text-muted: #4A4A6A;
+
+  --red: #EF4444;
+  --green: #10B981;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
+  --shadow: 0 4px 24px rgba(0,0,0,0.5);
+  --shadow-violet: 0 0 40px rgba(124,58,237,0.15);
+
+  --font: 'Inter', -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+
+  --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Background orbs */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.25;
+}
+.orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--violet), transparent 70%);
+  top: -150px; left: -150px;
+  animation: orbFloat 20s ease-in-out infinite;
+}
+.orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, var(--cyan), transparent 70%);
+  bottom: -100px; right: -100px;
+  animation: orbFloat 25s ease-in-out infinite reverse;
+}
+.orb-3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, #3B0764, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbFloat 30s ease-in-out infinite;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  33% { transform: translateY(-30px) scale(1.05); }
+  66% { transform: translateY(20px) scale(0.95); }
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Logo */
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+.logo-icon {
+  width: 34px; height: 34px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-text {
+  font-size: 15px; font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+.logo-accent {
+  background: var(--gradient-text);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Mode Switcher */
+.mode-switcher {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  max-width: 440px;
+  margin: 0 auto;
+  position: relative;
+}
+.mode-btn {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  position: relative;
+  z-index: 1;
+}
+.mode-btn.active {
+  color: var(--text-primary);
+  background: var(--bg-raised);
+  box-shadow: 0 1px 8px rgba(0,0,0,0.4);
+}
+.mode-btn:hover:not(.active) { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+.mode-btn svg { opacity: 0.7; flex-shrink: 0; }
+.mode-btn.active svg { opacity: 1; }
+
+/* Header right */
+.header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+.api-status {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.status-dot.ready { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s ease-in-out infinite; }
+.status-dot.loading { background: #F59E0B; animation: pulse 0.8s ease-in-out infinite; }
+.status-dot.error { background: var(--red); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.settings-btn {
+  width: 34px; height: 34px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.settings-btn:hover { color: var(--text-primary); border-color: var(--border-active); background: var(--bg-raised); }
+
+/* ============================================
+   WORKSPACE LAYOUT
+   ============================================ */
+.workspace {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 480px 1fr;
+  gap: 20px;
+  min-height: calc(100vh - 60px);
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .workspace { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+}
+
+/* ============================================
+   PANELS
+   ============================================ */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 22px;
+  height: fit-content;
+}
+.output-panel {
+  height: auto;
+  min-height: 500px;
+  position: sticky;
+  top: 80px;
+}
+
+.panel-header { display: flex; flex-direction: column; gap: 4px; }
+.panel-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel-title {
+  font-size: 16px; font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+.panel-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  background: rgba(124,58,237,0.12);
+  border: 1px solid rgba(124,58,237,0.25);
+  color: var(--violet-light);
+  border-radius: 4px;
+}
+.panel-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ============================================
+   UPLOAD SECTION
+   ============================================ */
+.upload-section { display: flex; flex-direction: column; gap: 10px; }
+.upload-label-row { display: flex; justify-content: space-between; align-items: center; }
+.upload-section-label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.05em; text-transform: uppercase; }
+.upload-hint { font-size: 11.5px; color: var(--text-muted); }
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.upload-zone {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--bg-raised);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--transition);
+  overflow: hidden;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--violet);
+  background: rgba(124,58,237,0.06);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+}
+.upload-zone.has-image { border-style: solid; border-color: rgba(124,58,237,0.3); }
+
+.file-input {
+  position: absolute; inset: 0;
+  opacity: 0; cursor: pointer; z-index: 2;
+  width: 100%; height: 100%;
+}
+
+.zone-content {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px;
+  padding: 12px;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+.has-image .zone-content { opacity: 0; }
+
+.zone-icon { color: var(--text-muted); }
+.zone-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.zone-sub { font-size: 10.5px; color: var(--text-muted); text-align: center; }
+
+.zone-preview {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--transition);
+  pointer-events: none;
+}
+.has-image .zone-preview { opacity: 1; }
+
+.zone-remove {
+  position: absolute; top: 6px; right: 6px;
+  width: 22px; height: 22px;
+  background: rgba(0,0,0,0.8);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 3;
+  transition: all var(--transition);
+}
+.zone-remove:hover { background: var(--red); border-color: var(--red); }
+.has-image .zone-remove { display: flex; }
+
+/* Single zone mode (img2text – only zone0 matters) */
+.upload-grid.single-mode .upload-zone:not(#zone0) { opacity: 0.3; pointer-events: none; }
+.upload-grid.single-mode #zone0 { grid-column: 1 / -1; aspect-ratio: 16/9; max-height: 200px; }
+
+/* ============================================
+   PROMPT SECTION
+   ============================================ */
+.prompt-section { display: flex; flex-direction: column; gap: 8px; }
+.prompt-label-row { display: flex; justify-content: space-between; align-items: center; }
+.prompt-label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.05em; text-transform: uppercase; }
+.char-count { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+.char-count.warn { color: #F59E0B; }
+
+.textarea-wrapper { position: relative; }
+.prompt-textarea {
+  width: 100%;
+  background: var(--bg-raised);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.6;
+  padding: 14px 42px 14px 14px;
+  resize: vertical;
+  min-height: 120px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+.prompt-textarea::placeholder { color: var(--text-muted); }
+.prompt-textarea:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+}
+
+.textarea-actions {
+  position: absolute; bottom: 10px; right: 10px;
+}
+.ta-action {
+  width: 28px; height: 28px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.ta-action:hover { color: var(--text-secondary); border-color: var(--border); background: var(--bg-hover); }
+
+/* Quick prompts */
+.quick-prompts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.quick-label { font-size: 11px; color: var(--text-muted); font-weight: 500; flex-shrink: 0; }
+.quick-chip {
+  padding: 4px 10px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.quick-chip:hover { color: var(--text-primary); border-color: var(--violet); background: rgba(124,58,237,0.08); }
+
+/* ============================================
+   GENERATE BUTTON
+   ============================================ */
+.generate-btn {
+  width: 100%;
+  padding: 13px 20px;
+  background: var(--gradient);
+  border: none;
+  border-radius: var(--radius-lg);
+  color: white;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+}
+.generate-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.generate-btn:hover:not(:disabled)::before { opacity: 1; }
+.generate-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(124,58,237,0.5); }
+.generate-btn:active:not(:disabled) { transform: translateY(0); }
+.generate-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.generate-btn.loading .btn-content { opacity: 0; }
+.generate-btn.loading .btn-loader { display: flex; }
+
+.btn-content {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: opacity var(--transition);
+}
+.btn-loader {
+  display: none;
+  align-items: center; justify-content: center; gap: 5px;
+  position: absolute; inset: 0;
+}
+.btn-loader span {
+  width: 6px; height: 6px;
+  background: white;
+  border-radius: 50%;
+  animation: bounce 1s ease-in-out infinite;
+}
+.btn-loader span:nth-child(2) { animation-delay: 0.15s; }
+.btn-loader span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* ============================================
+   OUTPUT PANEL
+   ============================================ */
+.output-panel .panel-header {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.output-actions { display: flex; gap: 8px; }
+.action-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.action-btn:hover { color: var(--text-primary); border-color: var(--border-active); }
+
+/* Empty state */
+.output-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.empty-visual {
+  position: relative;
+  width: 100px; height: 100px;
+  display: flex; align-items: center; justify-content: center;
+}
+.empty-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid;
+  animation: ringPulse 3s ease-in-out infinite;
+}
+.ring-1 { width: 56px; height: 56px; border-color: rgba(124,58,237,0.4); animation-delay: 0s; }
+.ring-2 { width: 76px; height: 76px; border-color: rgba(124,58,237,0.2); animation-delay: 0.5s; }
+.ring-3 { width: 96px; height: 96px; border-color: rgba(6,182,212,0.1); animation-delay: 1s; }
+
+@keyframes ringPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.5; }
+}
+.empty-center {
+  width: 44px; height: 44px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 1;
+}
+.empty-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.empty-sub { font-size: 12.5px; color: var(--text-muted); max-width: 220px; line-height: 1.5; }
+
+/* Loading state */
+.output-loading {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px; padding: 60px 20px; text-align: center;
+}
+.loading-bars {
+  display: flex; gap: 4px; align-items: flex-end; height: 36px;
+}
+.loading-bars span {
+  width: 6px;
+  background: var(--gradient);
+  border-radius: 3px;
+  animation: bar 1.2s ease-in-out infinite;
+}
+.loading-bars span:nth-child(1) { animation-delay: 0s; }
+.loading-bars span:nth-child(2) { animation-delay: 0.1s; }
+.loading-bars span:nth-child(3) { animation-delay: 0.2s; }
+.loading-bars span:nth-child(4) { animation-delay: 0.3s; }
+.loading-bars span:nth-child(5) { animation-delay: 0.4s; }
+
+@keyframes bar {
+  0%, 100% { height: 10px; opacity: 0.4; }
+  50% { height: 36px; opacity: 1; }
+}
+.loading-text { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.loading-sub { font-size: 12px; color: var(--text-muted); }
+
+/* Result */
+.output-result {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.result-image-wrap {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-raised);
+}
+.result-image {
+  width: 100%;
+  display: block;
+  max-height: 600px;
+  object-fit: contain;
+}
+.result-image-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 12px 14px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  display: flex; align-items: flex-end;
+}
+.result-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.result-text-wrap {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  flex: 1;
+}
+.result-text-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.result-text {
+  padding: 16px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 500px;
+  overflow-y: auto;
+}
+.result-text::-webkit-scrollbar { width: 4px; }
+.result-text::-webkit-scrollbar-track { background: transparent; }
+.result-text::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* Error */
+.output-error {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 10px; padding: 60px 20px; text-align: center;
+}
+.error-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.error-msg { font-size: 12.5px; color: var(--text-muted); max-width: 260px; line-height: 1.5; }
+
+/* ============================================
+   MODAL
+   ============================================ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--transition);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow), var(--shadow-violet);
+  transform: scale(0.95) translateY(10px);
+  transition: transform var(--transition);
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 20px 0;
+}
+.modal-header h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+.modal-close {
+  width: 28px; height: 28px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.modal-close:hover { color: var(--text-primary); border-color: var(--red); color: var(--red); }
+
+.modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.modal-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+.modal-desc strong { color: var(--text-primary); }
+
+.modal-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 500;
+  color: var(--violet-light);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+.modal-link:hover { color: var(--cyan-light); }
+
+.input-group { display: flex; flex-direction: column; gap: 6px; }
+.input-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.04em; text-transform: uppercase; }
+.input-wrapper { position: relative; }
+.text-input {
+  width: 100%;
+  background: var(--bg-raised);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 10px 40px 10px 12px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.text-input::placeholder { color: var(--text-muted); }
+.text-input:focus { border-color: var(--violet); }
+
+.toggle-visibility {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text-muted); cursor: pointer;
+  display: flex; align-items: center;
+  transition: color var(--transition);
+}
+.toggle-visibility:hover { color: var(--text-secondary); }
+
+.checkbox-row {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+}
+.checkbox-row input[type="checkbox"] {
+  width: 15px; height: 15px; accent-color: var(--violet); cursor: pointer;
+}
+.checkbox-label { font-size: 12.5px; color: var(--text-secondary); }
+
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 8px;
+  padding: 0 20px 18px;
+}
+
+/* Buttons */
+.btn-primary {
+  padding: 9px 18px;
+  background: var(--gradient);
+  border: none;
+  border-radius: var(--radius);
+  color: white;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: 0 2px 12px rgba(124,58,237,0.35);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 18px rgba(124,58,237,0.5); }
+
+.btn-secondary {
+  padding: 9px 18px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.btn-secondary:hover { color: var(--text-primary); border-color: var(--border-active); }
+.btn-secondary.small { padding: 7px 14px; font-size: 12px; }
+
+/* ============================================
+   TOAST
+   ============================================ */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px;
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 300;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  color: var(--text-primary);
+  max-width: 300px;
+  animation: toastIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.toast.success { border-color: rgba(16,185,129,0.3); }
+.toast.error { border-color: rgba(239,68,68,0.3); }
+.toast-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+.toast.success .toast-dot { background: var(--green); }
+.toast.error .toast-dot { background: var(--red); }
+.toast.info .toast-dot { background: var(--cyan); }
+
+@keyframes toastIn {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 600px) {
+  .header-inner { padding: 0 14px; gap: 10px; }
+  .logo-text { display: none; }
+  .mode-btn { font-size: 11px; padding: 5px 7px; gap: 4px; }
+  .panel { padding: 16px; gap: 16px; }
+  .output-panel { position: static; }
+}
+
+/* ============================================
+   SCROLLBAR
+   ============================================ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Focus visible */
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+/* Upload zone focus */
+.upload-zone:focus-within { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7C3AED"/><stop offset="1" stop-color="#06B6D4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="logo-text">Gemini <span class="logo-accent">Studio</span></span>
+      </div>
+
+      <nav class="mode-switcher" role="tablist" aria-label="Generation mode">
+        <button class="mode-btn active" data-mode="text2img" role="tab" aria-selected="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Text → Image
+        </button>
+        <button class="mode-btn" data-mode="img2img" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Image → Image
+        </button>
+        <button class="mode-btn" data-mode="img2text" role="tab" aria-selected="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Image → Text
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <div class="api-status" id="apiStatus">
+          <span class="status-dot"></span>
+          <span class="status-label">Ready</span>
+        </div>
+        <button class="settings-btn" id="settingsBtn" aria-label="API Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 4.93 19.07A10 10 0 0 0 19.07 4.93z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- API Key Modal -->
+  <div class="modal-overlay" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Configure API Key</h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Enter your <strong>Google Gemini API key</strong> to get started. Free tier includes Gemini 2.5 Flash access.</p>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="modal-link">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Get free API key at Google AI Studio
+        </a>
+        <div class="input-group">
+          <label for="apiKeyInput" class="input-label">API Key</label>
+          <div class="input-wrapper">
+            <input type="password" id="apiKeyInput" placeholder="AIza..." class="text-input" autocomplete="off" spellcheck="false" />
+            <button class="toggle-visibility" id="toggleKey" aria-label="Toggle visibility">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="saveKeyCheck" checked />
+          <span class="checkbox-label">Save key in browser (localStorage)</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="clearKeyBtn">Clear Key</button>
+        <button class="btn-primary" id="saveKeyBtn">Save & Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspace -->
+  <main class="workspace" id="workspace">
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <div class="panel-title-row">
+          <h2 class="panel-title" id="panelTitle">Text to Image</h2>
+          <span class="panel-badge" id="panelBadge">gemini-2.0-flash-preview-image-generation</span>
+        </div>
+        <p class="panel-desc" id="panelDesc">Describe what you want to create and Gemini will generate it.</p>
+      </div>
+
+      <div class="upload-section" id="uploadSection">
+        <div class="upload-label-row">
+          <span class="upload-section-label" id="uploadSectionLabel">Reference Images</span>
+          <span class="upload-hint" id="uploadHint">Up to 3 images</span>
+        </div>
+        <div class="upload-grid" id="uploadGrid">
+          <div class="upload-zone" id="zone0" data-index="0">
+            <input type="file" accept="image/*" class="file-input" id="file0" aria-label="Upload image 1" />
+            <div class="zone-content">
+              <div class="zone-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>
+              <span class="zone-label">Image 1</span>
+              <span class="zone-sub">Click or drag & drop</span>
+            </div>
+            <img class="zone-preview" id="preview0" alt="" />
+            <button class="zone-remove" id="remove0" aria-label="Remove image 1">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="upload-zone" id="zone1" data-index="1">
+            <input type="file" accept="image/*" class="file-input" id="file1" aria-label="Upload image 2" />
+            <div class="zone-content">
+              <div class="zone-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>
+              <span class="zone-label">Image 2</span>
+              <span class="zone-sub">Click or drag & drop</span>
+            </div>
+            <img class="zone-preview" id="preview1" alt="" />
+            <button class="zone-remove" id="remove1" aria-label="Remove image 2">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="upload-zone" id="zone2" data-index="2">
+            <input type="file" accept="image/*" class="file-input" id="file2" aria-label="Upload image 3" />
+            <div class="zone-content">
+              <div class="zone-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg></div>
+              <span class="zone-label">Image 3</span>
+              <span class="zone-sub">Click or drag & drop</span>
+            </div>
+            <img class="zone-preview" id="preview2" alt="" />
+            <button class="zone-remove" id="remove2" aria-label="Remove image 3">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-section" id="promptSection">
+        <div class="prompt-label-row">
+          <label for="promptInput" class="prompt-label" id="promptLabel">Prompt</label>
+          <span class="char-count" id="charCount">0 / 4000</span>
+        </div>
+        <div class="textarea-wrapper">
+          <textarea id="promptInput" class="prompt-textarea" placeholder="A hyper-realistic photo of a white cat wearing sunglasses on a beach at golden hour..." maxlength="4000" rows="5" aria-describedby="charCount"></textarea>
+          <div class="textarea-actions">
+            <button class="ta-action" id="clearPrompt" title="Clear prompt" aria-label="Clear prompt">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/><path d="M10,11v6M14,11v6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="quick-prompts" id="quickPrompts">
+          <span class="quick-label">Quick:</span>
+          <button class="quick-chip" data-prompt="A stunning fantasy landscape with floating islands, waterfalls, and golden sunset light, 8K ultra detailed digital art">Fantasy landscape</button>
+          <button class="quick-chip" data-prompt="Portrait of a cyberpunk hacker in neon-lit alley, rain reflections, cinematic film photography style">Cyberpunk portrait</button>
+          <button class="quick-chip" data-prompt="Minimalist product photo of a glass perfume bottle on white marble surface, studio lighting">Product shot</button>
+          <button class="quick-chip" data-prompt="Aerial view of a dense Japanese city at night with glowing lights and cherry blossoms, drone photography">City aerial</button>
+        </div>
+      </div>
+
+      <button class="generate-btn" id="generateBtn" aria-live="polite">
+        <div class="btn-content">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+          <span class="btn-text">Generate</span>
+        </div>
+        <div class="btn-loader" aria-hidden="true"><span></span><span></span><span></span></div>
+      </button>
+    </section>
+
+    <section class="panel output-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Output</h2>
+        <div class="output-actions" id="outputActions" style="display:none">
+          <button class="action-btn" id="downloadBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+          </button>
+          <button class="action-btn" id="copyBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="output-empty" id="outputEmpty">
+        <div class="empty-visual">
+          <div class="empty-ring ring-3"></div>
+          <div class="empty-ring ring-2"></div>
+          <div class="empty-ring ring-1"></div>
+          <div class="empty-center">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#emptyGrad)" stroke-width="1.5">
+              <polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/>
+              <defs>
+                <linearGradient id="emptyGrad" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#7C3AED"/><stop offset="1" stop-color="#06B6D4"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <p class="empty-title">Your output will appear here</p>
+        <p class="empty-sub">Configure a prompt and click Generate to begin</p>
+      </div>
+
+      <div class="output-loading" id="outputLoading" style="display:none">
+        <div class="loading-bars"><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="loading-text" id="loadingText">Generating...</p>
+        <p class="loading-sub">Powered by Gemini 2.5 Flash</p>
+      </div>
+
+      <div class="output-result" id="outputResult" style="display:none">
+        <div class="result-image-wrap" id="resultImageWrap" style="display:none">
+          <img class="result-image" id="resultImage" alt="Generated image" />
+          <div class="result-image-overlay"><span class="result-label">Generated Image</span></div>
+        </div>
+        <div class="result-text-wrap" id="resultTextWrap" style="display:none">
+          <div class="result-text-header">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+            Analysis Result
+          </div>
+          <div class="result-text" id="resultText"></div>
+        </div>
+      </div>
+
+      <div class="output-error" id="outputError" style="display:none">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p class="error-title">Something went wrong</p>
+        <p class="error-msg" id="errorMsg">An error occurred. Please try again.</p>
+        <button class="btn-secondary small" id="retryBtn">Try Again</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+/* ============================================
+   GEMINI STUDIO — app.js
+   Handles: API key, mode switching, upload,
+   prompt, Gemini API calls, output rendering
+   ============================================ */
+
+'use strict';
+
+// ── State ──────────────────────────────────────
+const state = {
+  mode: 'text2img',      // 'text2img' | 'img2img' | 'img2text'
+  apiKey: '',
+  images: [null, null, null],   // base64 data URLs
+  imagesMime: [null, null, null],
+  generating: false,
+  lastResult: null,      // { type: 'image'|'text', data: string }
+};
+
+// ── Mode config ─────────────────────────────────
+const MODE_CONFIG = {
+  text2img: {
+    title: 'Text to Image',
+    badge: 'gemini-2.0-flash-preview-image-generation',
+    desc: 'Describe what you want to create and Gemini will generate it.',
+    showUpload: false,
+    showPrompt: true,
+    showQuick: true,
+    uploadLabel: '',
+    uploadHint: '',
+    promptPlaceholder: 'A hyper-realistic photo of a white cat wearing sunglasses on a beach at golden hour, cinematic lighting...',
+    promptLabel: 'Prompt',
+    uploadMode: 'triple',
+    btnText: 'Generate Image',
+    loadingText: 'Generating your image...',
+  },
+  img2img: {
+    title: 'Image to Image',
+    badge: 'gemini-2.0-flash-preview-image-generation',
+    desc: 'Upload reference images and describe the transformation you want.',
+    showUpload: true,
+    showPrompt: true,
+    showQuick: false,
+    uploadLabel: 'Reference Images',
+    uploadHint: 'Upload 1–3 images',
+    promptPlaceholder: 'Transform this image into a watercolor painting style with soft pastel colors...',
+    promptLabel: 'Transformation Prompt',
+    uploadMode: 'triple',
+    btnText: 'Transform Image',
+    loadingText: 'Transforming your image...',
+  },
+  img2text: {
+    title: 'Image to Text',
+    badge: 'gemini-2.5-flash',
+    desc: 'Upload an image and Gemini will analyze and describe it in detail.',
+    showUpload: true,
+    showPrompt: true,
+    showQuick: false,
+    uploadLabel: 'Image to Analyze',
+    uploadHint: 'Upload 1 image',
+    promptPlaceholder: 'Describe what you see in this image in detail, including objects, colors, mood, and any text...',
+    promptLabel: 'Analysis Instruction (optional)',
+    uploadMode: 'single',
+    btnText: 'Analyze Image',
+    loadingText: 'Analyzing your image...',
+  },
+};
+
+// ── DOM refs ────────────────────────────────────
+const $ = id => document.getElementById(id);
+const dom = {
+  modeBtns: document.querySelectorAll('.mode-btn'),
+  panelTitle: $('panelTitle'),
+  panelBadge: $('panelBadge'),
+  panelDesc: $('panelDesc'),
+  uploadSection: $('uploadSection'),
+  uploadSectionLabel: $('uploadSectionLabel'),
+  uploadHint: $('uploadHint'),
+  uploadGrid: $('uploadGrid'),
+  promptSection: $('promptSection'),
+  promptInput: $('promptInput'),
+  promptLabel: $('promptLabel'),
+  charCount: $('charCount'),
+  quickPrompts: $('quickPrompts'),
+  generateBtn: $('generateBtn'),
+  generateBtnText: document.querySelector('.generate-btn .btn-text'),
+  outputEmpty: $('outputEmpty'),
+  outputLoading: $('outputLoading'),
+  outputResult: $('outputResult'),
+  outputError: $('outputError'),
+  outputActions: $('outputActions'),
+  loadingText: $('loadingText'),
+  resultImageWrap: $('resultImageWrap'),
+  resultImage: $('resultImage'),
+  resultTextWrap: $('resultTextWrap'),
+  resultText: $('resultText'),
+  errorMsg: $('errorMsg'),
+  downloadBtn: $('downloadBtn'),
+  copyBtn: $('copyBtn'),
+  retryBtn: $('retryBtn'),
+  apiModal: $('apiModal'),
+  settingsBtn: $('settingsBtn'),
+  modalClose: $('modalClose'),
+  apiKeyInput: $('apiKeyInput'),
+  saveKeyBtn: $('saveKeyBtn'),
+  clearKeyBtn: $('clearKeyBtn'),
+  toggleKey: $('toggleKey'),
+  saveKeyCheck: $('saveKeyCheck'),
+  apiStatus: $('apiStatus'),
+  statusDot: document.querySelector('.status-dot'),
+  statusLabel: document.querySelector('.status-label'),
+  clearPrompt: $('clearPrompt'),
+  toastContainer: $('toastContainer'),
+};
+
+// ── Init ────────────────────────────────────────
+function init() {
+  loadApiKey();
+  bindModeSwitch();
+  bindUploadZones();
+  bindPrompt();
+  bindGenerateBtn();
+  bindOutputActions();
+  bindModal();
+  bindRetry();
+  applyMode('text2img');
+}
+
+// ── API Key ─────────────────────────────────────
+function loadApiKey() {
+  const saved = localStorage.getItem('gemini_api_key');
+  if (saved) {
+    state.apiKey = saved;
+    dom.apiKeyInput.value = saved;
+    setStatus('ready');
+  } else {
+    setStatus('idle');
+    openModal();
+  }
+}
+
+function saveApiKey() {
+  const key = dom.apiKeyInput.value.trim();
+  if (!key) { showToast('Please enter an API key.', 'error'); return; }
+  state.apiKey = key;
+  if (dom.saveKeyCheck.checked) localStorage.setItem('gemini_api_key', key);
+  else localStorage.removeItem('gemini_api_key');
+  setStatus('ready');
+  closeModal();
+  showToast('API key saved!', 'success');
+}
+
+function clearApiKey() {
+  state.apiKey = '';
+  dom.apiKeyInput.value = '';
+  localStorage.removeItem('gemini_api_key');
+  setStatus('idle');
+  showToast('API key cleared.', 'info');
+}
+
+function setStatus(s) {
+  dom.statusDot.className = 'status-dot';
+  if (s === 'ready') { dom.statusDot.classList.add('ready'); dom.statusLabel.textContent = 'Ready'; }
+  else if (s === 'loading') { dom.statusDot.classList.add('loading'); dom.statusLabel.textContent = 'Generating'; }
+  else if (s === 'error') { dom.statusDot.classList.add('error'); dom.statusLabel.textContent = 'Error'; }
+  else { dom.statusLabel.textContent = 'No Key'; }
+}
+
+// ── Mode Switching ──────────────────────────────
+function bindModeSwitch() {
+  dom.modeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.mode;
+      if (m === state.mode) return;
+      applyMode(m);
+    });
+  });
+}
+
+function applyMode(mode) {
+  state.mode = mode;
+  const cfg = MODE_CONFIG[mode];
+
+  // Update nav
+  dom.modeBtns.forEach(btn => {
+    const active = btn.dataset.mode === mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active);
+  });
+
+  // Panel header
+  dom.panelTitle.textContent = cfg.title;
+  dom.panelBadge.textContent = cfg.badge;
+  dom.panelDesc.textContent = cfg.desc;
+
+  // Upload section
+  dom.uploadSection.style.display = cfg.showUpload ? '' : 'none';
+  dom.uploadSectionLabel.textContent = cfg.uploadLabel;
+  dom.uploadHint.textContent = cfg.uploadHint;
+
+  // Upload grid mode
+  dom.uploadGrid.classList.toggle('single-mode', cfg.uploadMode === 'single');
+
+  // Prompt section
+  dom.promptSection.style.display = cfg.showPrompt ? '' : 'none';
+  dom.promptInput.placeholder = cfg.promptPlaceholder;
+  dom.promptLabel.textContent = cfg.promptLabel;
+  dom.quickPrompts.style.display = cfg.showQuick ? '' : 'none';
+
+  // Generate button text
+  dom.generateBtnText.textContent = cfg.btnText;
+
+  // Reset output
+  showState('empty');
+}
+
+// ── Upload Zones ────────────────────────────────
+function bindUploadZones() {
+  [0, 1, 2].forEach(i => {
+    const zone = $(`zone${i}`);
+    const input = $(`file${i}`);
+    const remove = $(`remove${i}`);
+
+    // File input change
+    input.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) handleFile(i, file);
+      input.value = ''; // reset so same file can be re-uploaded
+    });
+
+    // Drag & drop
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) handleFile(i, file);
+    });
+
+    // Remove
+    remove.addEventListener('click', e => {
+      e.stopPropagation();
+      clearZone(i);
+    });
+  });
+}
+
+function handleFile(index, file) {
+  if (!file.type.startsWith('image/')) { showToast('Please upload an image file.', 'error'); return; }
+  if (file.size > 10 * 1024 * 1024) { showToast('Image must be under 10 MB.', 'error'); return; }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    state.images[index] = dataUrl;
+    state.imagesMime[index] = file.type;
+    const preview = $(`preview${index}`);
+    preview.src = dataUrl;
+    preview.alt = `Uploaded image ${index + 1}`;
+    $(`zone${index}`).classList.add('has-image');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearZone(index) {
+  state.images[index] = null;
+  state.imagesMime[index] = null;
+  $(`preview${index}`).src = '';
+  $(`zone${index}`).classList.remove('has-image');
+}
+
+// ── Prompt ──────────────────────────────────────
+function bindPrompt() {
+  dom.promptInput.addEventListener('input', () => {
+    const len = dom.promptInput.value.length;
+    dom.charCount.textContent = `${len} / 4000`;
+    dom.charCount.classList.toggle('warn', len > 3500);
+  });
+
+  dom.clearPrompt.addEventListener('click', () => {
+    dom.promptInput.value = '';
+    dom.charCount.textContent = '0 / 4000';
+    dom.charCount.classList.remove('warn');
+  });
+
+  // Quick chips
+  document.querySelectorAll('.quick-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      dom.promptInput.value = chip.dataset.prompt;
+      dom.promptInput.dispatchEvent(new Event('input'));
+      dom.promptInput.focus();
+    });
+  });
+
+  // Ctrl+Enter to generate
+  dom.promptInput.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      handleGenerate();
+    }
+  });
+}
+
+// ── Generate ─────────────────────────────────────
+function bindGenerateBtn() {
+  dom.generateBtn.addEventListener('click', handleGenerate);
+}
+
+async function handleGenerate() {
+  if (state.generating) return;
+
+  // Validate API key
+  if (!state.apiKey) {
+    openModal();
+    showToast('Please enter your API key first.', 'error');
+    return;
+  }
+
+  // Validate inputs per mode
+  const cfg = MODE_CONFIG[state.mode];
+  const prompt = dom.promptInput.value.trim();
+
+  if (state.mode === 'text2img' && !prompt) {
+    showToast('Please enter a prompt.', 'error');
+    dom.promptInput.focus();
+    return;
+  }
+
+  if (state.mode === 'img2img') {
+    const hasImage = state.images.some(img => img !== null);
+    if (!hasImage) { showToast('Please upload at least one image.', 'error'); return; }
+    if (!prompt) { showToast('Please enter a transformation prompt.', 'error'); dom.promptInput.focus(); return; }
+  }
+
+  if (state.mode === 'img2text') {
+    if (!state.images[0]) { showToast('Please upload an image to analyze.', 'error'); return; }
+  }
+
+  // Start
+  state.generating = true;
+  dom.generateBtn.classList.add('loading');
+  dom.generateBtn.disabled = true;
+  dom.loadingText.textContent = cfg.loadingText;
+  showState('loading');
+  setStatus('loading');
+
+  try {
+    let result;
+    if (state.mode === 'text2img') result = await generateTextToImage(prompt);
+    else if (state.mode === 'img2img') result = await generateImageToImage(prompt);
+    else result = await generateImageToText(prompt);
+
+    state.lastResult = result;
+    renderResult(result);
+    setStatus('ready');
+  } catch (err) {
+    console.error(err);
+    showState('error');
+    dom.errorMsg.textContent = err.message || 'An unexpected error occurred. Please try again.';
+    setStatus('error');
+    showToast('Generation failed. ' + (err.message || ''), 'error');
+  } finally {
+    state.generating = false;
+    dom.generateBtn.classList.remove('loading');
+    dom.generateBtn.disabled = false;
+  }
+}
+
+// ── Gemini API Calls ────────────────────────────
+
+// Helper: strip data URL prefix → pure base64
+function dataUrlToBase64(dataUrl) {
+  return dataUrl.split(',')[1];
+}
+
+// Helper: extract mime from data URL
+function dataUrlMime(dataUrl) {
+  return dataUrl.match(/data:([^;]+);/)[1];
+}
+
+async function callGemini({ model, contents, config = {} }) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${state.apiKey}`;
+  const body = { contents, generationConfig: config };
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const msg = json?.error?.message || `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+
+  return json;
+}
+
+// 1. Text → Image
+async function generateTextToImage(prompt) {
+  const json = await callGemini({
+    model: 'gemini-2.0-flash-preview-image-generation',
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    config: { responseModalities: ['TEXT', 'IMAGE'] },
+  });
+
+  return extractImageFromResponse(json);
+}
+
+// 2. Image → Image
+async function generateImageToImage(prompt) {
+  const parts = [];
+
+  // Add all uploaded images
+  state.images.forEach((img, i) => {
+    if (!img) return;
+    parts.push({
+      inlineData: {
+        mimeType: state.imagesMime[i] || dataUrlMime(img),
+        data: dataUrlToBase64(img),
+      }
+    });
+  });
+
+  parts.push({ text: prompt });
+
+  const json = await callGemini({
+    model: 'gemini-2.0-flash-preview-image-generation',
+    contents: [{ role: 'user', parts }],
+    config: { responseModalities: ['TEXT', 'IMAGE'] },
+  });
+
+  return extractImageFromResponse(json);
+}
+
+// 3. Image → Text
+async function generateImageToText(prompt) {
+  const img = state.images[0];
+  const analysisPrompt = prompt || 'Describe this image in detail, including all visual elements, colors, composition, mood, and any text present.';
+
+  const parts = [
+    {
+      inlineData: {
+        mimeType: state.imagesMime[0] || dataUrlMime(img),
+        data: dataUrlToBase64(img),
+      }
+    },
+    { text: analysisPrompt }
+  ];
+
+  const json = await callGemini({
+    model: 'gemini-2.5-flash',
+    contents: [{ role: 'user', parts }],
+    config: {},
+  });
+
+  // Extract text
+  const candidate = json?.candidates?.[0];
+  if (!candidate) throw new Error('No response from Gemini.');
+
+  let text = '';
+  candidate.content?.parts?.forEach(p => { if (p.text) text += p.text; });
+
+  if (!text) throw new Error('Gemini returned an empty response.');
+  return { type: 'text', data: text };
+}
+
+function extractImageFromResponse(json) {
+  const candidate = json?.candidates?.[0];
+  if (!candidate) throw new Error('No response from Gemini. Check your API key and try again.');
+
+  // Look for image part first
+  const parts = candidate.content?.parts || [];
+  for (const part of parts) {
+    if (part.inlineData?.mimeType?.startsWith('image/')) {
+      const mime = part.inlineData.mimeType;
+      const b64 = part.inlineData.data;
+      return { type: 'image', data: `data:${mime};base64,${b64}`, mime };
+    }
+  }
+
+  // Fallback: text response (might be a refusal or description)
+  let text = '';
+  parts.forEach(p => { if (p.text) text += p.text; });
+  if (text) throw new Error('Gemini returned text instead of an image: ' + text.slice(0, 200));
+
+  throw new Error('No image was returned. The model may not support image generation for this prompt.');
+}
+
+// ── Render Result ───────────────────────────────
+function renderResult(result) {
+  if (result.type === 'image') {
+    dom.resultImage.src = result.data;
+    dom.resultImageWrap.style.display = '';
+    dom.resultTextWrap.style.display = 'none';
+    dom.copyBtn.style.display = 'none';
+    dom.downloadBtn.style.display = '';
+  } else {
+    dom.resultText.textContent = result.data;
+    dom.resultTextWrap.style.display = '';
+    dom.resultImageWrap.style.display = 'none';
+    dom.copyBtn.style.display = '';
+    dom.downloadBtn.style.display = 'none';
+  }
+  dom.outputActions.style.display = '';
+  showState('result');
+}
+
+// ── Output State Machine ─────────────────────────
+function showState(s) {
+  dom.outputEmpty.style.display   = s === 'empty'   ? '' : 'none';
+  dom.outputLoading.style.display = s === 'loading' ? '' : 'none';
+  dom.outputResult.style.display  = s === 'result'  ? '' : 'none';
+  dom.outputError.style.display   = s === 'error'   ? '' : 'none';
+  if (s !== 'result') dom.outputActions.style.display = 'none';
+}
+
+// ── Output Actions ───────────────────────────────
+function bindOutputActions() {
+  dom.downloadBtn.addEventListener('click', () => {
+    if (!state.lastResult || state.lastResult.type !== 'image') return;
+    const a = document.createElement('a');
+    a.href = state.lastResult.data;
+    const ext = state.lastResult.mime?.split('/')[1] || 'png';
+    a.download = `gemini-studio-${Date.now()}.${ext}`;
+    a.click();
+    showToast('Image downloaded!', 'success');
+  });
+
+  dom.copyBtn.addEventListener('click', () => {
+    if (!state.lastResult || state.lastResult.type !== 'text') return;
+    navigator.clipboard.writeText(state.lastResult.data)
+      .then(() => showToast('Text copied to clipboard!', 'success'))
+      .catch(() => showToast('Copy failed. Please select text manually.', 'error'));
+  });
+}
+
+function bindRetry() {
+  dom.retryBtn.addEventListener('click', handleGenerate);
+}
+
+// ── Modal ────────────────────────────────────────
+function bindModal() {
+  dom.settingsBtn.addEventListener('click', openModal);
+  dom.modalClose.addEventListener('click', closeModal);
+  dom.saveKeyBtn.addEventListener('click', saveApiKey);
+  dom.clearKeyBtn.addEventListener('click', clearApiKey);
+
+  dom.toggleKey.addEventListener('click', () => {
+    const isPass = dom.apiKeyInput.type === 'password';
+    dom.apiKeyInput.type = isPass ? 'text' : 'password';
+  });
+
+  dom.apiModal.addEventListener('click', e => {
+    if (e.target === dom.apiModal) closeModal();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && dom.apiModal.classList.contains('open')) closeModal();
+  });
+
+  // Enter key in API input
+  dom.apiKeyInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') saveApiKey();
+  });
+}
+
+function openModal() { dom.apiModal.classList.add('open'); dom.apiKeyInput.focus(); }
+function closeModal() { dom.apiModal.classList.remove('open'); }
+
+// ── Toast ────────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span class="toast-dot"></span><span>${msg}</span>`;
+  dom.toastContainer.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(20px)';
+    t.style.transition = 'all 0.3s ease';
+    setTimeout(() => t.remove(), 300);
+  }, 3000);
+}
+
+// ── Boot ──────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
